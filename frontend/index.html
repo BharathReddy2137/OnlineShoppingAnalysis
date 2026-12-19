@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Shopping Analytics Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f5f9;
+    color: #202b3c;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 25px 6%;
+}
+
+header h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #cbd5e1;
+}
+
+.container {
+    width: 90%;
+    max-width: 1250px;
+    margin: 30px auto;
+}
+
+.section-title {
+    margin: 30px 0 18px;
+    font-size: 21px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.card h2 {
+    font-size: 29px;
+    margin-top: 12px;
+    color: #1d4ed8;
+}
+
+.charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.chart-card {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.chart-card h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.chart-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.insights {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    line-height: 1.8;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #64748b;
+}
+
+#status {
+    margin: 15px 0;
+    color: #64748b;
+}
+
+@media(max-width: 600px) {
+    .container {
+        width: 94%;
+    }
+    header h1 {
+        font-size: 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Online Shopping Analytics</h1>
+    <p>Customer Behaviour Analysis and Business Insights</p>
+</header>
+
+<main class="container">
+
+    <h2 class="section-title">Dashboard Overview</h2>
+
+    <p id="status">Loading dashboard data...</p>
+
+    <section class="cards">
+
+        <div class="card">
+            <p>Total Customers</p>
+            <h2 id="customers">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Purchases</p>
+            <h2 id="purchases">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Purchase Conversion Rate</p>
+            <h2 id="conversion">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Average Page Value</p>
+            <h2 id="pagevalue">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Returning Visitors</p>
+            <h2 id="returning">--</h2>
+        </div>
+
+    </section>
+
+    <h2 class="section-title">Data Visualizations</h2>
+
+    <section class="charts">
+
+        <div class="chart-card">
+            <h3>1. Revenue Distribution</h3>
+            <img src="/api/charts/revenue_distribution.png"
+                 alt="Revenue distribution chart">
+        </div>
+
+        <div class="chart-card">
+            <h3>2. Monthly Visitors</h3>
+            <img src="/api/charts/monthly_visitors.png"
+                 alt="Monthly visitors chart">
+        </div>
+
+        <div class="chart-card">
+            <h3>3. Visitor Type Distribution</h3>
+            <img src="/api/charts/visitor_types.png"
+                 alt="Visitor type distribution chart">
+        </div>
+
+        <div class="chart-card">
+            <h3>4. Page Values vs Purchase</h3>
+            <img src="/api/charts/page_values.png"
+                 alt="Page values and purchases chart">
+        </div>
+
+        <div class="chart-card">
+            <h3>5. Weekend Shopping Behaviour</h3>
+            <img src="/api/charts/weekend_revenue.png"
+                 alt="Weekend shopping behaviour chart">
+        </div>
+
+    </section>
+
+    <h2 class="section-title">Business Insights</h2>
+
+    <section class="insights">
+        <p>• The dashboard analyses online shopping customer behaviour.</p>
+        <p>• Purchase conversion rate indicates the proportion of customers who made purchases.</p>
+        <p>• Page value helps understand the relationship between browsing activity and purchases.</p>
+        <p>• Visitor type analysis helps understand returning customer behaviour.</p>
+        <p>• Monthly and weekend charts help explore shopping patterns.</p>
+    </section>
+
+</main>
+
+<footer>
+    Online Shopping Customer Behavior Analysis | Academic Project
+</footer>
+
+<script>
+async function loadDashboard() {
+    try {
+        const response = await fetch("/api/dashboard");
+
+        if (!response.ok) {
+            throw new Error("Unable to load dashboard data");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("customers").textContent =
+            Number(data.total_customers).toLocaleString("en-IN");
+
+        document.getElementById("purchases").textContent =
+            Number(data.purchases).toLocaleString("en-IN");
+
+        const rate = (data.purchases / data.total_customers) * 100;
+
+        document.getElementById("conversion").textContent =
+            rate.toFixed(2) + "%";
+
+        document.getElementById("pagevalue").textContent =
+            data.average_page_value;
+
+        document.getElementById("returning").textContent =
+            Number(data.returning_visitors).toLocaleString("en-IN");
+
+        document.getElementById("status").textContent =
+            "Dashboard data loaded successfully.";
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Error loading dashboard. Check that the backend is running.";
+        console.error(error);
+    }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>
